@@ -1,0 +1,171 @@
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
+
+:root {
+  --fog: #edf1f4;
+  --paper: #ffffff;
+  --ink: #14202b;
+  --slate: #56636f;
+  --line: #d5dce3;
+  --signal: #1f5f8b;
+  --signal-ink: #ffffff;
+  --signal-soft: #e1ecf4;
+
+  --display: 'Bricolage Grotesque Variable', 'Segoe UI', system-ui, sans-serif;
+  --body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --mono: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, monospace;
+
+  --measure: 42rem;
+  --gutter: clamp(1.25rem, 5vw, 2rem);
+  --radius-card: 22px;
+  --radius-control: 10px;
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fog: #0f161d;
+    --paper: #17212b;
+    --ink: #e4eaf0;
+    --slate: #98a5b2;
+    --line: #2a3744;
+    --signal: #79b0dd;
+    --signal-ink: #0f161d;
+    --signal-soft: #1d3042;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--fog);
+  color: var(--ink);
+  font: 1.0625rem/1.6 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+
+img, svg { display: block; max-width: 100%; }
+
+a { color: var(--signal); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+h1, h2, h3 {
+  font-family: var(--display);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+
+h2 { font-size: 1.5rem; font-weight: 650; }
+h3 { font-size: 1.125rem; font-weight: 600; }
+
+p { margin: 0; }
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.skip {
+  position: absolute;
+  left: -999px;
+}
+.skip:focus {
+  left: 1rem;
+  top: 1rem;
+  background: var(--paper);
+  padding: 0.5rem 0.75rem;
+  z-index: 10;
+}
+
+.section {
+  padding-block: 3.5rem 0;
+}
+.section > h2 { margin-block-end: 1.25rem; }
+
+.muted { color: var(--slate); }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 0.95rem/1.2 var(--body);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.btn:hover { border-color: var(--slate); }
+.btn-primary {
+  background: var(--signal);
+  border-color: var(--signal);
+  color: var(--signal-ink);
+}
+.btn-primary:hover { background: color-mix(in srgb, var(--signal) 86%, var(--ink)); border-color: transparent; }
+
+/* Article prose */
+.prose { font-size: 1.0625rem; }
+.prose > * + * { margin-block-start: 1.1em; }
+.prose h2 { font-size: 1.4rem; margin-block-start: 2.2em; }
+.prose h3 { margin-block-start: 1.8em; }
+.prose ul, .prose ol { padding-inline-start: 1.3em; }
+.prose li + li { margin-block-start: 0.35em; }
+.prose code {
+  font: 0.88em var(--mono);
+  background: var(--signal-soft);
+  padding: 0.1em 0.35em;
+  border-radius: 5px;
+}
+.prose pre {
+  font: 0.88rem/1.55 var(--mono);
+  padding: 1rem 1.1rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  overflow-x: auto;
+}
+.prose pre code { background: none; padding: 0; font-size: inherit; }
+.prose blockquote {
+  margin-inline: 0;
+  padding-inline-start: 1rem;
+  border-inline-start: 2px solid var(--line);
+  color: var(--slate);
+}
+.prose table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+.prose th, .prose td { text-align: start; padding: 0.45rem 0.6rem; border-block-end: 1px solid var(--line); }
+.prose img { border-radius: 12px; }
+
+.astro-code { background-color: var(--paper) !important; }
+@media (prefers-color-scheme: dark) {
+  .astro-code, .astro-code span {
+    color: var(--shiki-dark) !important;
+    background-color: var(--shiki-dark-bg) !important;
+  }
+  .astro-code { background-color: var(--paper) !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

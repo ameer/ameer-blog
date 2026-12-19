@@ -1,0 +1,47 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getPosts, formatDate } from '../../data/posts';
+import { profile } from '../../data/profile';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const words = post.body?.split(/\s+/).length ?? 0;
+const minutes = Math.max(1, Math.round(words / 220));
+---
+<Base title={post.data.title} description={post.data.description} type="article" published={post.data.date}>
+  <article class="wrap">
+    <header class="head">
+      <h1>{post.data.title}</h1>
+      <p class="muted meta">
+        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>, {minutes} min read
+      </p>
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+    <aside class="cta">
+      <p>
+        Building something like this, or need a hand with a React, Vue or Node.js project?
+        <a href={`mailto:${profile.email}`}>Email me</a> or message me on <a href="https://t.me/ameer_mp">Telegram</a>.
+      </p>
+    </aside>
+  </article>
+</Base>
+
+<style>
+  .head { margin-block: 2rem 2.25rem; }
+  h1 { font-size: clamp(2rem, 6vw, 2.6rem); letter-spacing: -0.03em; line-height: 1.08; }
+  .meta { margin-block-start: 0.75rem; font-size: 0.95rem; }
+  .cta {
+    margin-block-start: 3rem;
+    padding: 1.25rem 1.4rem;
+    border-radius: 14px;
+    background: var(--signal-soft);
+  }
+</style>

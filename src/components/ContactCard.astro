@@ -1,0 +1,214 @@
+---
+import { Image } from 'astro:assets';
+import QRCode from 'qrcode';
+import photo from '../assets/ameer.jpg';
+import Icon from './Icon.astro';
+import { profile, socials, qrVcardText } from '../data/profile';
+
+const qr = await QRCode.toString(qrVcardText, {
+  type: 'svg',
+  errorCorrectionLevel: 'M',
+  margin: 0,
+  color: { dark: '#14202bff', light: '#00000000' },
+});
+---
+<div class="stage" data-card>
+  <article class="card" aria-labelledby="card-name">
+    <section class="face front" data-front>
+      <div class="id">
+        <Image
+          src={photo}
+          alt="Ameer Mousavi"
+          width={112}
+          height={112}
+          densities={[1, 2]}
+          loading="eager"
+          fetchpriority="high"
+          class="photo"
+        />
+        <div>
+          <h1 id="card-name" class="name">{profile.name}</h1>
+          <p class="role">{profile.role}, fullstack with Node.js</p>
+          <p class="where">{profile.location}</p>
+        </div>
+      </div>
+
+      <p class="pitch">{profile.pitch}</p>
+
+      <div class="actions">
+        <a class="btn btn-primary" href={`mailto:${profile.email}`}>
+          <Icon name="mail" /> Email me
+        </a>
+        <a class="btn" href={profile.vcard} download="Ameer Mousavi.vcf">Save contact</a>
+        <a class="btn" href={profile.cv} download>Download CV</a>
+        <button class="btn" type="button" data-flip aria-controls="card-back" aria-expanded="false">
+          Show QR code
+        </button>
+      </div>
+
+      <ul class="links" aria-label="Elsewhere">
+        {socials.map((s) => (
+          <li>
+            <a href={s.href} rel="me noopener" target="_blank">
+              <Icon name={s.icon} size={16} />
+              <span class="sr">{s.label}: </span>{s.handle}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="face back" id="card-back" data-back aria-label="QR code" inert>
+      <div class="qr" set:html={qr} role="img" aria-label="QR code with my contact details" />
+      <div class="back-text">
+        <h2>Scan to save my contact</h2>
+        <p class="muted">Point a phone camera here. It adds my name, email and website to your contacts.</p>
+        <button class="btn" type="button" data-unflip>Back to card</button>
+      </div>
+    </section>
+  </article>
+</div>
+
+<script>
+  const stage = document.querySelector<HTMLElement>('[data-card]');
+  if (stage) {
+    const front = stage.querySelector<HTMLElement>('[data-front]')!;
+    const back = stage.querySelector<HTMLElement>('[data-back]')!;
+    const flipBtn = stage.querySelector<HTMLButtonElement>('[data-flip]')!;
+    const backBtn = stage.querySelector<HTMLButtonElement>('[data-unflip]')!;
+    const set = (flipped: boolean) => {
+      stage.toggleAttribute('data-flipped', flipped);
+      front.inert = flipped;
+      back.inert = !flipped;
+      flipBtn.setAttribute('aria-expanded', String(flipped));
+      (flipped ? backBtn : flipBtn).focus({ preventScroll: true });
+    };
+    flipBtn.addEventListener('click', () => set(true));
+    backBtn.addEventListener('click', () => set(false));
+    stage.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && stage.hasAttribute('data-flipped')) set(false);
+    });
+  }
+</script>
+
+<style>
+  .stage {
+    perspective: 1600px;
+    animation: arrive 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  @keyframes arrive {
+    from { opacity: 0; transform: translateY(14px) rotateX(6deg); }
+  }
+
+  .card {
+    display: grid;
+    transform-style: preserve-3d;
+    transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .stage[data-flipped] .card { transform: rotateY(180deg); }
+
+  .face {
+    grid-area: 1 / 1;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    padding: clamp(1.4rem, 5vw, 2.25rem);
+    box-shadow:
+      0 1px 0 color-mix(in srgb, var(--ink) 4%, transparent),
+      0 24px 48px -28px color-mix(in srgb, var(--signal) 45%, transparent);
+  }
+  .back {
+    transform: rotateY(180deg);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: clamp(1.25rem, 5vw, 2.5rem);
+  }
+
+  .id {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 4vw, 1.5rem);
+  }
+  .photo {
+    width: clamp(76px, 20vw, 112px);
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 18px;
+    object-fit: cover;
+    object-position: 50% 18%;
+    flex: none;
+    background: var(--signal-soft);
+  }
+  .name {
+    font-size: clamp(2rem, 7.4vw, 3.25rem);
+    font-weight: 720;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+  .role {
+    margin-block-start: 0.5rem;
+    font: 500 1.05rem/1.35 var(--display);
+  }
+  .where { color: var(--slate); font-size: 0.95rem; }
+
+  .pitch {
+    margin-block: 1.5rem;
+    max-width: 36em;
+    font-size: 1.1rem;
+    line-height: 1.55;
+  }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
+  .links {
+    list-style: none;
+    margin: 1.6rem 0 0;
+    padding: 1.25rem 0 0;
+    border-block-start: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.4rem;
+  }
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2rem;
+    color: var(--slate);
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+  .links a:hover { color: var(--signal); }
+
+  .qr {
+    width: clamp(190px, 50vw, 230px);
+    padding: 12px;
+    background: #fff;
+    border-radius: 14px;
+  }
+  .qr :global(svg) { width: 100%; height: auto; }
+  .back-text { display: grid; gap: 0.75rem; justify-items: start; }
+  .back-text h2 { font-size: 1.4rem; }
+
+  .sr {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 520px) {
+    .back { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+    .back-text { justify-items: center; }
+    .actions .btn { flex: 1 1 auto; justify-content: center; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stage { animation: none; }
+    .card { transition: none; }
+  }
+</style>

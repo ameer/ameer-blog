@@ -1,0 +1,118 @@
+---
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import photo from '../assets/ameer.jpg';
+import { profile, socials } from '../data/profile';
+
+interface Props {
+  title?: string;
+  description?: string;
+  type?: 'website' | 'article';
+  published?: Date;
+}
+
+const {
+  title,
+  description = profile.pitch,
+  type = 'website',
+  published,
+} = Astro.props;
+
+const fullTitle = title ? `${title} | ${profile.name}` : `${profile.name}, ${profile.role}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const og = await getImage({ src: photo, width: 600, height: 600, format: 'jpg' });
+const ogUrl = new URL(og.src, Astro.site);
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  jobTitle: profile.role,
+  email: `mailto:${profile.email}`,
+  url: profile.site,
+  image: ogUrl.href,
+  address: { '@type': 'PostalAddress', addressLocality: 'Tehran', addressCountry: 'IR' },
+  sameAs: socials.map((s) => s.href),
+  knowsAbout: ['React', 'Vue.js', 'Node.js', 'TypeScript', 'Next.js', 'Nuxt', 'WordPress', 'Data dashboards'],
+};
+const isHome = Astro.url.pathname === '/';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${profile.name}: writing`} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#edf1f4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f161d" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:site_name" content={profile.name} />
+    {published && <meta property="article:published_time" content={published.toISOString()} />}
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:site" content="@ameer_mousavi" />
+
+    {isHome && <script type="application/ld+json" set:html={JSON.stringify(person)} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="wrap top">
+      <a href="/" class="mark" aria-label="Home">ameer.ir</a>
+      <nav aria-label="Main">
+        <a href="/blog" aria-current={Astro.url.pathname.startsWith('/blog') ? 'page' : undefined}>Writing</a>
+        <a href={`mailto:${profile.email}`}>Contact</a>
+      </nav>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="wrap foot">
+      <p>
+        Write to <a href={`mailto:${profile.email}`}>{profile.email}</a> or message me on
+        <a href="https://t.me/ameer_mp">Telegram</a>.
+      </p>
+      <p class="muted small">
+        Built with Astro, no tracking. <a href="/rss.xml">RSS</a>
+      </p>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 1.25rem;
+  }
+  .mark {
+    font: 700 1.05rem/1 var(--display);
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  nav { display: flex; gap: 1.25rem; }
+  nav a {
+    color: var(--slate);
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+  nav a:hover, nav a[aria-current='page'] { color: var(--ink); }
+  .foot {
+    margin-block-start: 5rem;
+    padding-block: 2rem 3rem;
+    border-block-start: 1px solid var(--line);
+    display: grid;
+    gap: 0.5rem;
+  }
+  .small { font-size: 0.875rem; }
+</style>

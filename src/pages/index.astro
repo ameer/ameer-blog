@@ -1,0 +1,197 @@
+---
+import Base from '../layouts/Base.astro';
+import ContactCard from '../components/ContactCard.astro';
+import { getPosts, formatDate } from '../data/posts';
+
+const posts = (await getPosts()).slice(0, 5);
+
+const work = [
+  {
+    when: '2026 to now',
+    where: 'Raahbar Information Service',
+    what: 'Frontend lead for a corporate governance dashboard: budget allocation and project tracking over large volumes of company data. React, Vite, TypeScript, React Query.',
+  },
+  {
+    when: '2026',
+    where: 'Vasl',
+    what: 'Frontend lead for Raya, a customized Apache Superset used by more than ten national ministries for confidential analytics and reporting.',
+  },
+  {
+    when: '2023 to 2026',
+    where: 'Aras Data Processing',
+    what: 'Moved a Vue 2 trading platform to a React and Next.js monorepo, replaced long polling with WebSockets for sub-second market heat maps, and shipped the PWA as an Android app with biometric login.',
+  },
+  {
+    when: '2024 to 2025',
+    where: 'Iran Credit Scoring',
+    what: 'Built the frontend of Etebarito, the national credit scoring platform used by millions of people, in Nuxt 3 with banking-grade authentication.',
+  },
+  {
+    when: '2021 to 2023',
+    where: 'Arnika AI',
+    what: 'Built one shared UI library for three AI products and took them through the capital market security certification (Makna).',
+  },
+  {
+    when: '2020 to 2021',
+    where: 'Phoner online store',
+    what: 'Put a Nuxt frontend on WooCommerce: pages went from 4 seconds to about 200 ms. Wrote a custom installment checkout plugin.',
+  },
+  {
+    when: '2019 to 2020',
+    where: 'Hooda IoT',
+    what: 'Built a Nuxt and Capacitor app for smart sensors and the Laravel API behind it, with SMS and voice alerts.',
+  },
+];
+---
+<Base>
+  <div class="wrap">
+    <ContactCard />
+
+    <section class="section" aria-labelledby="about">
+      <h2 id="about">What I do</h2>
+      <div class="about">
+        <p>
+          Since 2019 I have built web apps where a lot of data has to stay fast and correct: trading
+          screens, credit scoring, government analytics. On the frontend I work in React and Vue, with Next.js
+          and Nuxt. On the backend I write Node.js and TypeScript, and the crawlers and APIs that feed the
+          screens.
+        </p>
+        <p>
+          I also build WordPress themes and plugins, from custom WooCommerce checkouts to headless stores.
+          And I like working alongside AI coding agents: they speed up the routine parts, and I own the
+          design, the review and the result.
+        </p>
+      </div>
+      <ul class="stack" aria-label="Tools I use most">
+        <li>TypeScript</li><li>React</li><li>Next.js</li><li>Vue</li><li>Nuxt</li><li>Node.js</li>
+        <li>WebSockets</li><li>React Query</li><li>Docker</li><li>WordPress</li><li>WooCommerce</li>
+      </ul>
+    </section>
+
+    <section class="section" aria-labelledby="tool">
+      <h2 id="tool">Something you can try</h2>
+      <p class="muted lead">
+        Most of my work runs inside companies and government systems, so I can't link to it. This one is mine.
+      </p>
+      <div class="project">
+        <div class="project-head">
+          <h3><a href="https://zarbaan.ameer.ir">Zarbaan</a></h3>
+          <span class="muted">zarbaan.ameer.ir</span>
+        </div>
+        <p>
+          Where to buy or sell 18k gold in Iran right now. It reads prices from nine gold platforms, adds each
+          platform's own fees, and shows the fair middle price and the cheapest place to trade.
+        </p>
+        <p class="muted small">
+          Node.js and Express API, SQLite price history, React dashboard in Persian, per-source circuit
+          breakers and tests on captured responses.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://zarbaan.ameer.ir">Open Zarbaan</a>
+          <a class="btn" href="/blog/how-zarbaan-finds-the-gold-price">Read how it works</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="work">
+      <h2 id="work">Where I have worked</h2>
+      <ol class="timeline">
+        {work.map((w) => (
+          <li>
+            <span class="when">{w.when}</span>
+            <div>
+              <h3>{w.where}</h3>
+              <p>{w.what}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="cv-line">
+        The full story with dates and details is in my <a href={'/ameer-mousavi-cv.pdf'} download>CV (PDF)</a>.
+      </p>
+    </section>
+
+    {posts.length > 0 && (
+      <section class="section" aria-labelledby="writing">
+        <h2 id="writing">Writing</h2>
+        <ul class="posts">
+          {posts.map((p) => (
+            <li>
+              <a href={`/blog/${p.id}`}>{p.data.title}</a>
+              <time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
+</Base>
+
+<style>
+  .wrap { padding-block-start: 1rem; }
+
+  .about { display: grid; gap: 1rem; }
+
+  .stack {
+    list-style: none;
+    margin: 1.4rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .stack li {
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    background: var(--signal-soft);
+    font-size: 0.875rem;
+  }
+
+  .lead { margin-block: -0.5rem 1.25rem; }
+
+  .project {
+    display: grid;
+    gap: 0.85rem;
+    padding: 1.5rem;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .project-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.75rem; }
+  .project-head h3 { font-size: 1.35rem; }
+  .project-head a { color: var(--ink); text-decoration: none; }
+  .project-head a:hover { color: var(--signal); }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-block-start: 0.3rem; }
+  .small { font-size: 0.92rem; }
+
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .timeline li {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 1.25rem;
+    padding-block: 1rem;
+    border-block-start: 1px solid var(--line);
+  }
+  .timeline li:first-child { border-block-start: 0; padding-block-start: 0; }
+  .when { color: var(--slate); font-size: 0.9rem; padding-block-start: 0.15rem; font-variant-numeric: tabular-nums; }
+  .timeline h3 { margin-block-end: 0.25rem; }
+  .timeline p { color: var(--slate); }
+  .cv-line { margin-block-start: 1rem; }
+
+  .posts { list-style: none; margin: 0; padding: 0; }
+  .posts li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 0.7rem;
+    border-block-end: 1px solid var(--line);
+  }
+  .posts a { font-weight: 500; }
+  .posts time { color: var(--slate); font-size: 0.9rem; white-space: nowrap; }
+
+  @media (max-width: 560px) {
+    .timeline li { grid-template-columns: 1fr; gap: 0.2rem; }
+    .posts li { flex-direction: column; gap: 0.15rem; }
+  }
+</style>
